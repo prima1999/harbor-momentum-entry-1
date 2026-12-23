@@ -30,6 +30,9 @@ def call(method, path, body=None):
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return json.loads(resp.read().decode())
+        except urllib.error.HTTPError as err:
+            print("refused", path, err.read().decode()[:300], flush=True)
+            return {}
         except Exception:
             time.sleep(2)
     raise RuntimeError("api call failed: " + path)
@@ -88,12 +91,10 @@ def main():
                 continue
             fast, slow = ema(series[-15:], 5), ema(series, 20)
             strength = (fast - slow) / slow
-            if strength > 0.0003 and symbol not in held:
+            if strength < -0.0003 and symbol not in held:
                 order(symbol, "buy", qty)
-            elif strength < -0.0003 and symbol not in held:
-                order(symbol, "sell", qty)
-            elif symbol in held and ((held[symbol] > 0 and strength < -0.0002) or (held[symbol] < 0 and strength > 0.0002)):
-                order(symbol, "sell" if held[symbol] > 0 else "buy", str(abs(held[symbol])))
+            elif symbol in held and strength > 0.0002:
+                order(symbol, "sell", str(abs(held[symbol])))
         time.sleep(60)
     for symbol, qty in positions().items():
         order(symbol, "sell" if qty > 0 else "buy", str(abs(qty)))
