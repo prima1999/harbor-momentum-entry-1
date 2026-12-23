@@ -90,8 +90,10 @@ def main():
             strength = (fast - slow) / slow
             if strength > 0.0003 and symbol not in held:
                 order(symbol, "buy", qty)
-            elif strength < -0.0002 and symbol in held:
-                order(symbol, "sell", str(abs(held[symbol])))
+            elif strength < -0.0003 and symbol not in held:
+                order(symbol, "sell", qty)
+            elif symbol in held and ((held[symbol] > 0 and strength < -0.0002) or (held[symbol] < 0 and strength > 0.0002)):
+                order(symbol, "sell" if held[symbol] > 0 else "buy", str(abs(held[symbol])))
         time.sleep(60)
     for symbol, qty in positions().items():
         order(symbol, "sell" if qty > 0 else "buy", str(abs(qty)))
