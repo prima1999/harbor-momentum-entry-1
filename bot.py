@@ -15,7 +15,7 @@ import urllib.request
 API = os.environ.get("PREDICTED_API_URL", "https://api.predicted.gg")
 KEY = os.environ["CT_API_KEY"]
 COMMIT8 = os.environ["COMMIT8"]
-SYMBOLS = [("BTC-USD", "BTCUSDT", "0.002"), ("ETH-USD", "ETHUSDT", "0.03"), ("SOL-USD", "SOLUSDT", "0.8")]
+SYMBOLS = [("BTC-USD", "BTC-USD", "0.002"), ("ETH-USD", "ETH-USD", "0.03"), ("SOL-USD", "SOL-USD", "0.8")]
 counter = [0]
 
 
@@ -36,10 +36,11 @@ def call(method, path, body=None):
 
 
 def closes(pair):
-    url = "https://api.binance.com/api/v3/klines?symbol=%s&interval=1m&limit=40" % pair
+    url = "https://api.exchange.coinbase.com/products/%s/candles?granularity=60" % pair
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        return [float(row[4]) for row in json.loads(resp.read().decode())]
+        rows = json.loads(resp.read().decode())[:40]
+        return [float(row[4]) for row in reversed(rows)]
 
 
 def ema(values, span):
